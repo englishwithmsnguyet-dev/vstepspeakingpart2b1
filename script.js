@@ -740,18 +740,20 @@ function initAuth() {
             window.groupLockManager.unlockForClass('CB210', 5);
             window.groupLockManager.applyPracticeLockForCB210();
         } else if (finalClass === 'CB211' && window.groupLockManager) {
+            state.lockedPractice = false;
             state.currentUnlockRole = 'CB211';
-            window.groupLockManager.unlockForClass('CB211', 4);
-            window.groupLockManager.applyPracticeLockForCB211();
+            window.groupLockManager.unlockForClass('CB211', 9);
+            window.groupLockManager.removePracticeLocks();
         } else if (finalClass === 'ONB103' && window.groupLockManager) {
+            state.lockedPractice = false;
             state.currentUnlockRole = 'ONB103';
-            window.groupLockManager.unlockForClass('ONB103', 4);
-            window.groupLockManager.applyPracticeLockForONB103();
+            window.groupLockManager.unlockForClass('ONB103', 9);
+            window.groupLockManager.removePracticeLocks();
         } else if (finalClass === 'CB213' && window.groupLockManager) {
             state.lockedPractice = false;
             state.currentUnlockRole = 'CB213';
-            window.groupLockManager.unlockForClass('CB213', 4);
-            window.groupLockManager.applyPracticeLockForCB213();
+            window.groupLockManager.unlockForClass('CB213', 9);
+            window.groupLockManager.removePracticeLocks();
         } else if (finalClass === 'B2' && window.groupLockManager) {
             state.lockedPractice = false;
             state.currentUnlockRole = 'B2';
@@ -1052,21 +1054,14 @@ window.groupLockManager = {
             return;
         }
 
-        // 3. Lớp CB211: Mở được tới Nhóm 4 (Phương tiện). Các nhóm sau khóa.
+        // 3. Lớp CB211: Mở khóa tất cả các nhóm (Nhóm 1 - 9)
         if (pass === 'CB211') {
-            if (group.level <= 4) {
-                this.unlockForClass('CB211', 4);
-                this.applyPracticeLockForCB211();
-                this.closeModal();
-                showToast(`🎉 Mở khóa thành công ${group.name} cho lớp CB211!`, 3500);
-                if (window.switchTabDirectly) window.switchTabDirectly(targetId);
-            } else {
-                if (errEl) {
-                    errEl.textContent = '❌ Lớp CB211 chỉ được mở khóa tới Nhóm 4 (Phương Tiện). Các nhóm sau chưa được mở!';
-                    errEl.style.display = 'block';
-                }
-                inputEl.focus();
-            }
+            state.lockedPractice = false;
+            this.unlockForClass('CB211', 9);
+            this.removePracticeLocks();
+            this.closeModal();
+            showToast(`🎉 Mở khóa thành công toàn bộ các nhóm cho lớp CB211!`, 3500);
+            if (window.switchTabDirectly) window.switchTabDirectly(targetId);
             return;
         }
 
@@ -1088,44 +1083,25 @@ window.groupLockManager = {
             return;
         }
 
-        // 3c. Lớp ONB103: Mở được tới Nhóm 4 (Phương tiện). Các nhóm sau khóa.
+        // 3c. Lớp ONB103: Mở khóa tất cả các nhóm (Nhóm 1 - 9)
         if (pass === 'ONB103') {
-            if (group.level <= 4) {
-                this.unlockForClass('ONB103', 4);
-                this.applyPracticeLockForONB103();
-                this.closeModal();
-                showToast(`🎉 Mở khóa thành công ${group.name} cho lớp ONB103!`, 3500);
-                if (window.switchTabDirectly) window.switchTabDirectly(targetId);
-            } else {
-                if (errEl) {
-                    errEl.textContent = '❌ Lớp ONB103 chỉ được mở khóa tới Nhóm 4 (Phương Tiện). Các nhóm sau chưa được mở!';
-                    errEl.style.display = 'block';
-                }
-                inputEl.focus();
-            }
+            state.lockedPractice = false;
+            this.unlockForClass('ONB103', 9);
+            this.removePracticeLocks();
+            this.closeModal();
+            showToast(`🎉 Mở khóa thành công toàn bộ các nhóm cho lớp ONB103!`, 3500);
+            if (window.switchTabDirectly) window.switchTabDirectly(targetId);
             return;
         }
 
-        // 4. Lớp CB213: Mở được tới Nhóm 4 (Phương tiện), nhưng khóa Thực hành ở Nhóm 4. Nhóm 1-3 mở hết.
+        // 4. Lớp CB213: Mở khóa tất cả các nhóm (Nhóm 1 - 9, bao gồm Thực hành)
         if (pass === 'CB213') {
-            if (group.level <= 4) {
-                state.lockedPractice = false;
-                this.unlockForClass('CB213', 4);
-                this.applyPracticeLockForCB213();
-                this.closeModal();
-                if (targetId === 'group-transport') {
-                    showToast(`🎉 Mở khóa Lý thuyết ${group.name} cho lớp CB213 (Phần Thực hành tạm khóa)!`, 3500);
-                } else {
-                    showToast(`🎉 Mở khóa thành công ${group.name} cho lớp CB213!`, 3500);
-                }
-                if (window.switchTabDirectly) window.switchTabDirectly(targetId);
-            } else {
-                if (errEl) {
-                    errEl.textContent = '❌ Lớp CB213 chỉ được mở khóa tới Nhóm 4 (Phương Tiện). Các nhóm sau chưa được mở!';
-                    errEl.style.display = 'block';
-                }
-                inputEl.focus();
-            }
+            state.lockedPractice = false;
+            this.unlockForClass('CB213', 9);
+            this.removePracticeLocks();
+            this.closeModal();
+            showToast(`🎉 Mở khóa thành công toàn bộ các nhóm cho lớp CB213!`, 3500);
+            if (window.switchTabDirectly) window.switchTabDirectly(targetId);
             return;
         }
 
@@ -1185,47 +1161,18 @@ window.groupLockManager = {
     },
 
     applyPracticeLockForCB211() {
-        // Cập nhật các nút tab Thực hành cho CB211: Mở Nhóm 1-4 (kể cả trans-v-practice)
-        document.querySelectorAll('button[onclick*="-practice"]').forEach(btn => {
-            const onclickAttr = btn.getAttribute('onclick') || '';
-            if (onclickAttr.includes('gift-v-practice') || onclickAttr.includes('act-v-practice') || onclickAttr.includes('loc-v-practice') || onclickAttr.includes('trans-v-practice')) {
-                btn.classList.remove('practice-tab-locked-btn');
-                const icon = btn.querySelector('.fa-lock');
-                if (icon) icon.remove();
-            }
-        });
+        // CB211 đã mở khóa toàn bộ 9 nhóm và phần Thực hành
+        this.removePracticeLocks();
     },
 
     applyPracticeLockForONB103() {
-        // Cập nhật các nút tab Thực hành cho ONB103: Mở Nhóm 1-4 (kể cả trans-v-practice)
-        document.querySelectorAll('button[onclick*="-practice"]').forEach(btn => {
-            const onclickAttr = btn.getAttribute('onclick') || '';
-            if (onclickAttr.includes('gift-v-practice') || onclickAttr.includes('act-v-practice') || onclickAttr.includes('loc-v-practice') || onclickAttr.includes('trans-v-practice')) {
-                btn.classList.remove('practice-tab-locked-btn');
-                const icon = btn.querySelector('.fa-lock');
-                if (icon) icon.remove();
-            }
-        });
+        // ONB103 đã mở khóa toàn bộ 9 nhóm và phần Thực hành
+        this.removePracticeLocks();
     },
 
     applyPracticeLockForCB213() {
-        // Cập nhật các nút tab Thực hành cho CB213: Khóa trans-v-practice (Nhóm 4), các nhóm 1-3 mở bình thường
-        document.querySelectorAll('button[onclick*="-practice"]').forEach(btn => {
-            const onclickAttr = btn.getAttribute('onclick') || '';
-            if (onclickAttr.includes('trans-v-practice')) {
-                btn.classList.add('practice-tab-locked-btn');
-                if (!btn.querySelector('.fa-lock')) {
-                    const icon = document.createElement('i');
-                    icon.className = 'fa-solid fa-lock';
-                    icon.style.marginLeft = '6px';
-                    btn.appendChild(icon);
-                }
-            } else if (onclickAttr.includes('gift-v-practice') || onclickAttr.includes('act-v-practice') || onclickAttr.includes('loc-v-practice')) {
-                btn.classList.remove('practice-tab-locked-btn');
-                const icon = btn.querySelector('.fa-lock');
-                if (icon) icon.remove();
-            }
-        });
+        // CB213 đã mở khóa toàn bộ 9 nhóm và phần Thực hành
+        this.removePracticeLocks();
     },
 
     removePracticeLocks() {
@@ -1256,14 +1203,14 @@ window.groupLockManager = {
             this.unlockForClass('CB210', 5);
             this.applyPracticeLockForCB210();
         } else if (currentClass === 'CB211') {
-            this.unlockForClass('CB211', 4);
-            this.applyPracticeLockForCB211();
+            this.unlockForClass('CB211', 9);
+            this.removePracticeLocks();
         } else if (currentClass === 'ONB103') {
-            this.unlockForClass('ONB103', 4);
-            this.applyPracticeLockForONB103();
+            this.unlockForClass('ONB103', 9);
+            this.removePracticeLocks();
         } else if (currentClass === 'CB213') {
-            this.unlockForClass('CB213', 4);
-            this.applyPracticeLockForCB213();
+            this.unlockForClass('CB213', 9);
+            this.removePracticeLocks();
         } else if (currentClass === 'B2') {
             this.unlockForClass('B2', 5);
         } else {
@@ -1413,23 +1360,6 @@ window.switchSubTab = function(btn, subTabId) {
     const parentContainer = btn.closest('.tab-pane');
     if (!parentContainer) return;
     
-    // Kiểm tra nếu là tab THỰC HÀNH
-    const isPracticeTab = subTabId.includes('-practice') || (btn.textContent && btn.textContent.includes('THỰC HÀNH'));
-
-    // 1b. Kiểm tra quyền CB213: Mở Thực hành Nhóm 1-3, Khóa Thực hành Nhóm 4 (Chọn Phương Tiện)
-    const isGroup4PracticeLockedClass = (state.student && state.student.classCode === 'CB213') || 
-                                       (state.currentUnlockRole === 'CB213');
-    if (isPracticeTab && isGroup4PracticeLockedClass && !state.isTeacher) {
-        const isAllowedPractice = subTabId === 'gift-v-practice' || subTabId === 'act-v-practice' || subTabId === 'loc-v-practice' ||
-                                  subTabId.includes('gift-') || subTabId.includes('act-') || subTabId.includes('loc-') ||
-                                  (parentContainer && (parentContainer.id === 'group-gift' || parentContainer.id === 'group-activity' || parentContainer.id === 'group-location'));
-        if (!isAllowedPractice) {
-            const currentRole = state.currentUnlockRole || (state.student && state.student.classCode) || 'CB213';
-            showToast(`🔒 Phần Tình huống Thực hành Nhóm 4 tạm thời bị khóa đối với lớp ${currentRole}. Vui lòng liên hệ Giáo viên!`, 4000);
-            return;
-        }
-    }
-
     const allBtns = parentContainer.querySelectorAll('.cat-subtab-btn, .clean-subtab-btn, button[onclick*="switchSubTab"]');
     const allPanels = parentContainer.querySelectorAll('.sub-tab-panel');
 
