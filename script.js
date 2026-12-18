@@ -755,6 +755,11 @@ function initAuth() {
             state.currentUnlockRole = 'CB213';
             window.groupLockManager.unlockForClass('CB213', 9);
             window.groupLockManager.removePracticeLocks();
+        } else if (finalClass === 'CB219' && window.groupLockManager) {
+            state.lockedPractice = false;
+            state.currentUnlockRole = 'CB219';
+            window.groupLockManager.unlockForClass('CB219', 2);
+            window.groupLockManager.applyPracticeLockForCB219();
         } else if (finalClass === 'B2' && window.groupLockManager) {
             state.lockedPractice = false;
             state.currentUnlockRole = 'B2';
@@ -1036,13 +1041,26 @@ window.groupLockManager = {
             return;
         }
 
-        // 2. Lớp CB219: Chưa mở được
+        // 2. Lớp CB219: Mở toàn bộ Nhóm 1 và Lý thuyết Nhóm 2 (khóa Thực hành Nhóm 2). Các nhóm sau khóa.
         if (pass === 'CB219') {
-            if (errEl) {
-                errEl.textContent = '❌ Lớp CB219 chưa được mở khóa nội dung này. Vui lòng liên hệ Giáo viên!';
-                errEl.style.display = 'block';
+            if (group.level <= 2) {
+                state.lockedPractice = false;
+                this.unlockForClass('CB219', 2);
+                this.applyPracticeLockForCB219();
+                this.closeModal();
+                if (targetId === 'group-activity') {
+                    showToast(`🎉 Mở khóa Lý thuyết ${group.name} cho lớp CB219 (Phần Thực hành tạm khóa)!`, 3500);
+                } else {
+                    showToast(`🎉 Mở khóa thành công ${group.name} cho lớp CB219!`, 3500);
+                }
+                if (window.switchTabDirectly) window.switchTabDirectly(targetId);
+            } else {
+                if (errEl) {
+                    errEl.textContent = '❌ Lớp CB219 hiện chỉ được mở khóa Nhóm 1 và Lý thuyết Nhóm 2. Các nhóm sau chưa được mở!';
+                    errEl.style.display = 'block';
+                }
+                inputEl.focus();
             }
-            inputEl.focus();
             return;
         }
 
@@ -1162,6 +1180,26 @@ window.groupLockManager = {
         this.removePracticeLocks();
     },
 
+    applyPracticeLockForCB219() {
+        // CB219: Mở toàn bộ Nhóm 1 (kể cả gift-v-practice), khóa Thực hành Nhóm 2 (act-v-practice)
+        document.querySelectorAll('button[onclick*="-practice"]').forEach(btn => {
+            const onclickAttr = btn.getAttribute('onclick') || '';
+            if (onclickAttr.includes('act-v-practice')) {
+                btn.classList.add('practice-tab-locked-btn');
+                if (!btn.querySelector('.fa-lock')) {
+                    const icon = document.createElement('i');
+                    icon.className = 'fa-solid fa-lock';
+                    icon.style.marginLeft = '6px';
+                    btn.appendChild(icon);
+                }
+            } else if (onclickAttr.includes('gift-v-practice')) {
+                btn.classList.remove('practice-tab-locked-btn');
+                const icon = btn.querySelector('.fa-lock');
+                if (icon) icon.remove();
+            }
+        });
+    },
+
     removePracticeLocks() {
         document.querySelectorAll('.practice-tab-locked-btn').forEach(btn => {
             btn.classList.remove('practice-tab-locked-btn');
@@ -1198,6 +1236,9 @@ window.groupLockManager = {
         } else if (currentClass === 'CB213') {
             this.unlockForClass('CB213', 9);
             this.removePracticeLocks();
+        } else if (currentClass === 'CB219') {
+            this.unlockForClass('CB219', 2);
+            this.applyPracticeLockForCB219();
         } else if (currentClass === 'B2') {
             this.unlockForClass('B2', 5);
         } else {
@@ -1346,7 +1387,19 @@ function initNavigation() {
 window.switchSubTab = function(btn, subTabId) {
     const parentContainer = btn.closest('.tab-pane');
     if (!parentContainer) return;
-    
+
+    // Kiểm tra quyền CB219: Mở Thực hành Nhóm 1, Khóa Thực hành Nhóm 2 (Chọn Hoạt Động)
+    const isPracticeTab = subTabId.includes('-practice') || (btn.textContent && btn.textContent.includes('THỰC HÀNH'));
+    const isCB219 = (state.student && state.student.classCode === 'CB219') || (state.currentUnlockRole === 'CB219');
+    if (isPracticeTab && isCB219 && !state.isTeacher) {
+        const isAllowedPractice = subTabId === 'gift-v-practice' || subTabId.includes('gift-') ||
+                                  (parentContainer && parentContainer.id === 'group-gift');
+        if (!isAllowedPractice) {
+            showToast('🔒 Phần Tình huống Thực hành Nhóm 2 tạm thời bị khóa đối với lớp CB219. Vui lòng liên hệ Giáo viên!', 4000);
+            return;
+        }
+    }
+
     const allBtns = parentContainer.querySelectorAll('.cat-subtab-btn, .clean-subtab-btn, button[onclick*="switchSubTab"]');
     const allPanels = parentContainer.querySelectorAll('.sub-tab-panel');
 
